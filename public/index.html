@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b10">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>RevWise Call Trainer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E📞%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#0b0b10;--card:#15151d;--card2:#1c1c27;--line:#2a2a38;--text:#f2f2f7;--muted:#9a9ab0;--accent:#7c6cf0;--green:#22c39a;--amber:#f5c04e;--red:#ff6161;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0b0b10;--card:#15151d;--card2:#1c1c27;--line:#2a2a38;--text:#f2f2f7;--muted:#9a9ab0;--accent:#7c6cf0;--green:#22c39a;--amber:#f5c04e;--red:#ff6161;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* login */
-#login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#221a44,var(--bg) 65%);z-index:50}
+#login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#221a44,var(--bg) 65%);z-index:60}
 #login h1{font-size:28px;font-weight:800;margin:14px 0 6px}#login p{color:var(--muted);font-size:15px;line-height:1.5;max-width:300px}
 #login input{margin-top:26px;width:100%;max-width:320px;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:#fff;font-size:17px;text-align:center}
 .primary{width:100%;max-width:320px;margin-top:12px;padding:16px;border-radius:16px;background:var(--accent);font-weight:700;font-size:16px}
 .err{color:var(--red);font-size:14px;margin-top:10px;min-height:18px}
 
-/* top bar */
-.top{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--safe-t) + 10px) 14px 14px;display:flex;align-items:center;gap:8px;background:linear-gradient(var(--bg) 55%,transparent)}
+.top{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--st) + 10px) 14px 14px;display:flex;align-items:center;gap:8px;background:linear-gradient(var(--bg) 55%,transparent)}
 .chips{display:flex;gap:6px;flex:1}
 .chip{padding:8px 13px;border-radius:20px;font-size:13px;font-weight:700;background:rgba(255,255,255,.07);color:var(--muted)}
 .chip.on[data-d=easy]{background:rgba(34,195,154,.18);color:var(--green)}
@@ -29,16 +29,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .chip.on[data-d=hard]{background:rgba(255,97,97,.18);color:var(--red)}
 .statbtn{padding:8px 12px;border-radius:20px;background:rgba(255,255,255,.07);font-size:13px;font-weight:700}
 
-/* feed */
 #feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 #feed::-webkit-scrollbar{display:none}
-.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--safe-t) + 66px) 16px calc(var(--safe-b) + 18px);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--st) + 64px) 16px calc(var(--sb) + 16px);display:flex;flex-direction:column;gap:11px;position:relative;overflow:hidden}
 .slide::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% -10%,var(--tint,#221a44),transparent 60%);pointer-events:none}
 .slide>*{position:relative}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:11px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
 .who{display:flex;gap:12px;align-items:center}
 .av{width:54px;height:54px;border-radius:17px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:27px;border:1px solid var(--line);flex-shrink:0}
 .who-t{flex:1;min-width:0}.nm{font-size:18px;font-weight:800}.rl{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mood{font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;letter-spacing:.3px;background:rgba(255,255,255,.08)}
+.mood{font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.08)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px}
 .lbl{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;background:rgba(124,108,240,.18);color:#b6acff;text-transform:none;letter-spacing:0}
@@ -51,39 +52,68 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .wl b{display:block;font-size:10px;letter-spacing:1px;margin-bottom:3px;opacity:.8}
 .tips{display:none}.tips.open{display:block}
 .tip{font-size:13px;color:#cfcfdc;line-height:1.45;margin-bottom:6px}
-.spacer{flex:1}
 .actions{display:flex;gap:10px}
-.call{flex:1;padding:16px;border-radius:18px;background:linear-gradient(135deg,#22c39a,#18a0b8);font-weight:800;font-size:16px;box-shadow:0 6px 24px rgba(34,195,154,.3)}
-.ghost{padding:16px 16px;border-radius:18px;border:1px solid var(--line);font-weight:700;color:var(--muted);font-size:14px}
-.hint{text-align:center;font-size:11px;color:var(--muted);letter-spacing:.6px;margin-top:2px}
-
-/* skeleton */
+.callbtn{flex:1;padding:16px;border-radius:18px;background:linear-gradient(135deg,#22c39a,#18a0b8);font-weight:800;font-size:16px;box-shadow:0 6px 24px rgba(34,195,154,.3)}
+.ghost{padding:16px;border-radius:18px;border:1px solid var(--line);font-weight:700;color:var(--muted);font-size:14px}
+.hint{text-align:center;font-size:11px;color:var(--muted);letter-spacing:.6px}
 .sk{background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sh 1.3s infinite;border-radius:18px}
 @keyframes sh{to{background-position:-200% 0}}
-.gen{text-align:center;color:var(--muted);font-size:14px;margin-top:4px}
+.gen{text-align:center;color:var(--muted);font-size:14px}
 
-/* sheet */
+/* call screen */
+#call{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;padding:calc(var(--st) + 40px) 24px calc(var(--sb) + 30px);background:linear-gradient(180deg,#1a1730,#0b0b10 70%)}
+#call.open{display:flex}
+.c-av{width:110px;height:110px;border-radius:55px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:54px;border:2px solid var(--line);margin-top:20px;transition:box-shadow .15s}
+.c-av.talk{box-shadow:0 0 0 6px rgba(34,195,154,.25),0 0 40px rgba(34,195,154,.35)}
+.c-nm{font-size:26px;font-weight:800;margin-top:18px;text-align:center}
+.c-co{color:var(--muted);font-size:14px;margin-top:4px;text-align:center}
+.c-st{color:#cfcfdc;font-size:16px;margin-top:14px;min-height:22px}
+.caps{flex:1;width:100%;margin-top:18px;overflow-y:auto;font-size:15px;line-height:1.5;display:none;flex-direction:column;gap:8px;padding-bottom:10px}
+.caps.on{display:flex}
+.cap{padding:8px 12px;border-radius:14px;max-width:85%}.cap.you{align-self:flex-end;background:rgba(124,108,240,.2)}.cap.prospect{align-self:flex-start;background:var(--card2)}
+.c-fill{flex:1}
+.c-row{display:flex;gap:28px;align-items:center;justify-content:center;width:100%}
+.c-btn{width:62px;height:62px;border-radius:31px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:24px}
+.c-btn.on{background:#fff;color:#000}
+.c-end{width:76px;height:76px;border-radius:38px;background:var(--red);font-size:30px;display:flex;align-items:center;justify-content:center}
+.c-lbl{font-size:11px;color:var(--muted);text-align:center;margin-top:6px}
+.c-hp{font-size:12px;color:var(--muted);margin-top:16px;text-align:center}
+
+/* report */
+#report{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;background:var(--bg)}
+#report.open{display:flex}
+.r-scroll{flex:1;overflow-y:auto;padding:calc(var(--st) + 18px) 16px 20px;display:flex;flex-direction:column;gap:12px}
+.r-head{display:flex;gap:16px;align-items:center}
+.ring{width:92px;height:92px;border-radius:46px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;flex-shrink:0}
+.badge{display:inline-block;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:800;margin-bottom:6px}
+.verdict{font-size:15px;line-height:1.5;color:#e4e4ee}
+.reveal{background:rgba(245,192,78,.12);border:1px solid rgba(245,192,78,.3);color:#ffd98a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;border-radius:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pill{padding:5px 10px;border-radius:12px;background:rgba(255,97,97,.14);color:#ff9d9d;font-size:13px;font-weight:700}
+.kv{font-size:14px;line-height:1.5;color:#cfcfdc;margin-bottom:8px}.kv b{color:var(--text)}
+.ln{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.ln:first-of-type{border:0;margin:0;padding:0}
+.said{font-size:14px;color:#ff9d9d;line-height:1.45}.prob{font-size:13px;color:var(--muted);margin:4px 0;line-height:1.4}.better{font-size:14px;color:#7be3c4;line-height:1.45}
+.li{font-size:14px;line-height:1.5;color:#cfcfdc;margin-bottom:8px;padding-left:14px;position:relative}.li::before{content:"•";position:absolute;left:0;color:var(--muted)}
+.voc{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.voc:first-of-type{border:0;margin:0;padding:0}
+.voc b{font-size:15px}.voc div{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}.voc i{font-size:13px;color:#cfcfdc;display:block;margin-top:4px}
+.tr{font-size:13px;line-height:1.5;color:#cfcfdc;margin-bottom:6px}.tr b{color:var(--muted)}
+.r-foot{display:flex;gap:10px;padding:12px 16px calc(var(--sb) + 14px);border-top:1px solid var(--line);background:var(--bg)}
+.loading{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);text-align:center;padding:30px}
+.spin{width:44px;height:44px;border-radius:22px;border:4px solid var(--card2);border-top-color:var(--accent);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:30;display:none;align-items:flex-end}
 .veil.open{display:flex}
-.sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--card);border-top-left-radius:26px;border-top-right-radius:26px;border:1px solid var(--line);padding:12px 20px calc(var(--safe-b) + 22px);animation:up .28s cubic-bezier(.2,.9,.3,1.1)}
+.sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--card);border-top-left-radius:26px;border-top-right-radius:26px;border:1px solid var(--line);padding:12px 20px calc(var(--sb) + 22px);animation:up .28s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes up{from{transform:translateY(100%)}}
 .grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 18px}
-.sheet h2{font-size:20px;font-weight:800;margin-bottom:4px}.sheet .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
-.step{display:flex;gap:12px;margin-bottom:12px;font-size:15px;line-height:1.45}.step .n{width:26px;height:26px;border-radius:13px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
-.say{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;margin-top:6px;display:inline-block}
-.row{display:flex;gap:8px;margin-top:8px}
-.btn2{flex:1;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px;text-align:center;text-decoration:none;color:var(--text)}
-.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.res button{padding:14px;border-radius:14px;font-weight:800;font-size:14px}
-.r-win{background:rgba(34,195,154,.16);color:var(--green)}.r-lose{background:rgba(255,97,97,.14);color:var(--red)}
-.r-hung{background:rgba(255,255,255,.07)}.r-stall{background:rgba(245,192,78,.14);color:var(--amber)}
-.divider{height:1px;background:var(--line);margin:18px 0}
-.small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.sheet h2{font-size:20px;font-weight:800;margin-bottom:4px}.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
 .big{display:flex;gap:10px;margin-bottom:16px}.big div{flex:1;background:var(--card2);border-radius:14px;padding:12px;text-align:center}
 .big b{display:block;font-size:22px}.big span{font-size:11px;color:var(--muted)}
-.rec{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
-code{display:block;word-break:break-all;background:var(--card2);padding:10px 12px;border-radius:10px;font-size:13px;color:#b6acff;margin-top:6px}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 20px);z-index:40;background:#24243a;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.45;display:none}
+.rec{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.btn2{flex:1;padding:15px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:15px;text-align:center}
+.btn2.go{background:var(--accent);border-color:var(--accent)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--sb) + 20px);z-index:70;background:#24243a;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.45;display:none}
 .toast.show{display:block;animation:up .25s}
 </style>
 </head>
@@ -92,7 +122,7 @@ code{display:block;word-break:break-all;background:var(--card2);padding:10px 12p
 <div id="login">
   <div style="font-size:46px">📞</div>
   <h1>RevWise Call Trainer</h1>
-  <p>Swipe through endless cold-call prospects. Tap Call and Maya plays them.</p>
+  <p>Endless prospects. Real voices, real accents. Feedback that doesn't hold back.</p>
   <input id="code" type="password" placeholder="Access code" autocomplete="current-password">
   <button class="primary" id="loginBtn">Start</button>
   <div class="err" id="loginErr"></div>
@@ -109,26 +139,38 @@ code{display:block;word-break:break-all;background:var(--card2);padding:10px 12p
 
 <div id="feed"></div>
 
-<div class="veil" id="callVeil"><div class="sheet" id="callSheet"></div></div>
+<div id="call">
+  <div class="c-av" id="cAv"></div>
+  <div class="c-nm" id="cNm"></div>
+  <div class="c-co" id="cCo"></div>
+  <div class="c-st" id="cSt">Calling…</div>
+  <div class="caps" id="caps"></div>
+  <div class="c-fill" id="cFill"></div>
+  <div class="c-row">
+    <div><button class="c-btn" id="muteBtn">🎙️</button><div class="c-lbl">Mute</div></div>
+    <div><button class="c-end" id="endBtn">📵</button><div class="c-lbl">End</div></div>
+    <div><button class="c-btn" id="ccBtn">CC</button><div class="c-lbl">Captions</div></div>
+  </div>
+  <div class="c-hp">🎧 Headphones work best: the speaker can echo into the mic.</div>
+</div>
+
+<div id="report"></div>
 <div class="veil" id="statsVeil"><div class="sheet" id="statsSheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = s => document.querySelector(s);
-const store = {
+const ls = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 };
-let code = store.get('rw_code', '');
-let diff = store.get('rw_diff', 'easy');
-let items = [];      // personas or {error} placeholders
-let inflight = 0;
-let gen = 0;         // bumps when difficulty changes, to drop stale responses
-let current = null;
-
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let code = ls.get('rw_code', '');
+let diff = ls.get('rw_diff', 'easy');
+let items = [], inflight = 0, gen = 0;
+
 const tints = { easy: '#123a30', medium: '#3a2e10', hard: '#3a1414' };
-const moodColor = m => /hostile|irritated|dismissive/i.test(m) ? 'var(--red)' : /sceptical|guarded|negotiating|busy/i.test(m) ? 'var(--amber)' : /analytical/i.test(m) ? '#74b9ff' : 'var(--green)';
+const moodColor = m => /hostile|irritated|dismissive/i.test(m) ? 'var(--red)' : /sceptical|guarded|negotiating|busy|corporate/i.test(m) ? 'var(--amber)' : /analytical/i.test(m) ? '#74b9ff' : 'var(--green)';
 
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'x-access-code': code, ...(opts.headers || {}) } });
@@ -136,175 +178,304 @@ async function api(path, opts = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status });
   return j;
 }
-
 function toast(msg, ms = 5000) {
   const t = $('#toast'); t.innerHTML = msg; t.classList.add('show');
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
 }
 
-// ── login ──
+// ── login ─────────────────────────────────────────────────────────────────
 async function login(c) {
   const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }) }).then(r => r.json()).catch(() => ({}));
   return r.ok;
 }
 $('#loginBtn').onclick = async () => {
   const c = $('#code').value.trim();
-  if (await login(c)) { code = c; store.set('rw_code', c); start(); }
-  else $('#loginErr').textContent = 'Wrong code';
+  if (await login(c)) { code = c; ls.set('rw_code', c); start(); } else $('#loginErr').textContent = 'Wrong code';
 };
 $('#code').onkeydown = e => { if (e.key === 'Enter') $('#loginBtn').click() };
 
-// ── feed ──
+// ── feed ──────────────────────────────────────────────────────────────────
 function setDiff(d) {
-  diff = d; store.set('rw_diff', d); gen++;
+  diff = d; ls.set('rw_diff', d); gen++;
   document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.d === d));
   items = []; inflight = 0; $('#feed').scrollTop = 0; render(); fill();
 }
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => setDiff(c.dataset.d));
-
-function fill() {
-  const idx = currentIndex();
-  const want = idx + 3; // keep 2 ahead ready
-  while (items.length + inflight < want && inflight < 2) load();
-}
-
+const currentIndex = () => { const f = $('#feed'); return Math.round(f.scrollTop / (f.clientHeight || 1)); };
+function fill() { const want = currentIndex() + 3; while (items.length + inflight < want && inflight < 2) load(); }
 async function load() {
-  inflight++; render();
-  const g = gen;
-  try {
-    const p = await api('/api/persona?difficulty=' + diff);
-    if (g !== gen) return;
-    items.push(p);
-  } catch (e) {
+  inflight++; render(); const g = gen;
+  try { const p = await api('/api/persona?difficulty=' + diff); if (g === gen) items.push(p); }
+  catch (e) {
     if (g !== gen) return;
     if (e.status === 401) { localStorage.removeItem('rw_code'); location.reload(); return; }
     items.push({ error: e.message });
-  } finally {
-    if (g === gen) { inflight--; render(); }
-  }
+  } finally { if (g === gen) { inflight--; render(); } }
 }
-
-function currentIndex() {
-  const f = $('#feed');
-  return Math.round(f.scrollTop / (f.clientHeight || 1));
-}
-
+const lineLabel = { clean: '', mobile: '📶 mobile', bad_line: '📉 bad line', speakerphone: '🔊 speaker' };
 function cardHTML(p, i) {
-  if (p.error) return `<section class="slide"><div class="box"><div class="ct">Couldn't generate this prospect</div><div class="cb">${esc(p.error)}</div></div><button class="call" onclick="retry(${i})">Try again</button></section>`;
+  if (p.error) return `<section class="slide"><div class="box"><div class="ct">Couldn't generate this prospect</div><div class="cb">${esc(p.error)}</div></div><button class="callbtn" onclick="retry(${i})">Try again</button></section>`;
   return `<section class="slide" style="--tint:${tints[p.difficulty]}">
     <div class="who">
       <div class="av">${esc(p.avatar || '🙂')}</div>
       <div class="who-t"><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)} · ${esc(p.company)}</div></div>
       <div class="mood" style="color:${moodColor(p.mood)}">${esc(p.mood)}</div>
     </div>
-    <div class="box">
-      <div class="lbl"><span>Business case</span><span class="tag">${esc(p.niche)}</span></div>
-      <div class="pitch">Pitch: ${esc(p.service)}</div>
-      <div class="ct">${esc(p.caseTitle)}</div>
-      <div class="cb">${esc(p.caseBody)}</div>
+    <div class="scroll">
+      <div class="box">
+        <div class="lbl"><span>Business case · 📍 ${esc(p.location)}</span><span class="tag">${esc(p.niche)}</span></div>
+        <div class="pitch">Pitch: ${esc(p.service)}</div>
+        <div class="ct">${esc(p.caseTitle)}</div>
+        <div class="cb">${esc(p.caseBody)}</div>
+      </div>
+      <div class="box"><div class="lbl"><span>Likely objections</span></div>${(p.objections || []).map(o => `<div class="obj">${esc(o)}</div>`).join('')}</div>
+      <div class="wl"><div class="w"><b>WIN</b>${esc(p.winCondition)}</div><div class="l"><b>LOSE</b>${esc(p.loseCondition)}</div></div>
+      <div class="box tips" id="tips-${i}"><div class="lbl"><span>Coach tips</span></div>
+        <div class="tip"><b>Opener:</b> ${esc(p.openerTip)}</div>${(p.tips || []).map(t => `<div class="tip">→ ${esc(t)}</div>`).join('')}</div>
     </div>
-    <div class="box">
-      <div class="lbl"><span>Likely objections</span></div>
-      ${(p.objections || []).map(o => `<div class="obj">${esc(o)}</div>`).join('')}
-    </div>
-    <div class="wl"><div class="w"><b>WIN</b>${esc(p.winCondition)}</div><div class="l"><b>LOSE</b>${esc(p.loseCondition)}</div></div>
-    <div class="box tips" id="tips-${i}">
-      <div class="lbl"><span>Coach tips</span></div>
-      <div class="tip"><b>Opener:</b> ${esc(p.openerTip)}</div>
-      ${(p.tips || []).map(t => `<div class="tip">→ ${esc(t)}</div>`).join('')}
-    </div>
-    <div class="spacer"></div>
     <div class="actions">
       <button class="ghost" onclick="document.getElementById('tips-${i}').classList.toggle('open')">Tips</button>
-      <button class="call" onclick="call(${i})">📞 Call</button>
+      <button class="callbtn" onclick="startCall(${i})">📞 Start call</button>
     </div>
     <div class="hint">SWIPE UP FOR NEXT PROSPECT</div>
   </section>`;
 }
-
 function skeletonHTML(first) {
   return `<section class="slide">
     <div class="who"><div class="av sk"></div><div class="who-t"><div class="sk" style="height:18px;width:60%"></div><div class="sk" style="height:12px;width:80%;margin-top:8px"></div></div></div>
     <div class="sk" style="height:170px"></div><div class="sk" style="height:120px"></div><div class="sk" style="height:60px"></div>
-    <div class="gen">${first ? 'Claude is inventing your first prospect… (10–20s)' : 'Generating next prospect…'}</div>
-  </section>`;
+    <div class="gen">${first ? 'Inventing your first prospect… (10–20s)' : 'Generating next prospect…'}</div></section>`;
 }
-
 function render() {
   const f = $('#feed'); const top = f.scrollTop;
-  let html = items.map(cardHTML).join('');
-  if (inflight > 0) html += skeletonHTML(items.length === 0);
-  f.innerHTML = html; f.scrollTop = top;
+  f.innerHTML = items.map(cardHTML).join('') + (inflight > 0 ? skeletonHTML(items.length === 0) : '');
+  f.scrollTop = top;
 }
-
 window.retry = i => { items.splice(i, 1); render(); fill(); };
 let scrollT;
 $('#feed').addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(fill, 120) }, { passive: true });
 
-// ── call flow ──
-window.call = async i => {
-  const p = items[i];
-  let sel;
-  try { sel = await api('/api/select', { method: 'POST', body: JSON.stringify({ id: p.id }) }); }
-  catch (e) { toast(esc(e.message)); return; }
-  current = { ...p, fallback: sel.fallbackPrompt };
-  $('#callSheet').innerHTML = `<div class="grab"></div>
-    <h2>${esc(p.avatar)} ${esc(p.name)} is ready</h2>
-    <div class="sub">${esc(p.role)} · ${esc(p.company)}</div>
-    <div class="step"><div class="n">1</div><div>Open the <b>Sesame</b> app and start a call with Maya</div></div>
-    <div class="step"><div class="n">2</div><div>Say:<br><span class="say">"Load my persona"</span><div class="small" style="margin-top:6px">She answers the phone as ${esc(p.name.split(' ')[0])}. Pitch away.</div></div></div>
-    <div class="step"><div class="n">3</div><div>When you're done, say <span class="say">"End call, how did I do?"</span> She'll give feedback and log the result.</div></div>
-    <div class="row"><a class="btn2" href="https://app.sesame.com" target="_blank" rel="noopener">Open Sesame</a><button class="btn2" id="copyFb">Copy manual prompt</button></div>
-    <div class="small" style="margin-top:8px">Manual prompt is only for when the trainer app isn't connected in Sesame yet. It skips Maya's hidden character sheet.</div>
-    <div class="divider"></div>
-    <div class="lbl"><span>Log it yourself (if Maya didn't)</span></div>
-    <div class="res">
-      <button class="r-win" onclick="outcome('win')">✅ Won</button>
-      <button class="r-lose" onclick="outcome('lose')">❌ Lost</button>
-      <button class="r-hung" onclick="outcome('hung_up')">📵 Hung up</button>
-      <button class="r-stall" onclick="outcome('stalled')">⏸ Stalled</button>
-    </div>`;
-  $('#copyFb').onclick = async () => {
-    try { await navigator.clipboard.writeText(current.fallback); toast('Prompt copied. Paste it to Maya in a text chat, then call her.'); }
-    catch { toast('Copy blocked by the browser. Long-press to copy:<br><br>' + esc(current.fallback), 15000); }
-  };
-  $('#callVeil').classList.add('open');
-};
+// ── audio engine ──────────────────────────────────────────────────────────
+const WORKLET = `class Cap extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.p=0;this.a=new Int16Array(1600);this.n=0}
+process(inp){const c=inp[0]&&inp[0][0];if(!c)return true;let i=this.p;for(;i<c.length;i+=this.r){let s=c[Math.floor(i)];s=s<-1?-1:s>1?1:s;this.a[this.n++]=s<0?s*32768:s*32767;
+if(this.n===this.a.length){this.port.postMessage(this.a.buffer,[this.a.buffer]);this.a=new Int16Array(1600);this.n=0}}this.p=i-c.length;return true}}
+registerProcessor('cap',Cap);`;
 
-window.outcome = async result => {
+const A = { ctx: null, mic: null, node: null, lineIn: null, extras: [], sources: new Set(), nextT: 0, ring: null, rec: [], recLen: 0, muted: false };
+const MAX_REC = 16000 * 60 * 9; // 9 min of your voice for feedback
+
+function noiseSource(ctx, gain) {
+  const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ctx.createBufferSource(); s.buffer = b; s.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.6;
+  const g = ctx.createGain(); g.gain.value = gain; s.connect(bp).connect(g).connect(ctx.destination); s.start();
+  return s;
+}
+function buildLine(ctx, kind) {
+  const f = (type, freq, q) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = freq; if (q) n.Q.value = q; return n; };
+  const input = ctx.createGain(); let last = input; const chain = n => { last.connect(n); last = n; return n; };
+  if (kind === 'mobile') { chain(f('highpass', 250)); chain(f('lowpass', 3800)); chain(ctx.createDynamicsCompressor()); A.extras.push(noiseSource(ctx, 0.004)); }
+  else if (kind === 'bad_line') {
+    chain(f('highpass', 400)); chain(f('lowpass', 2800));
+    const ws = ctx.createWaveShaper(); const curve = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(2.2 * x); } ws.curve = curve; chain(ws);
+    A.extras.push(noiseSource(ctx, 0.012));
+  } else if (kind === 'speakerphone') {
+    chain(f('highpass', 320)); chain(f('lowpass', 5200));
+    const mix = ctx.createGain(); const dl = ctx.createDelay(); dl.delayTime.value = 0.045; const fb = ctx.createGain(); fb.gain.value = 0.28;
+    last.connect(mix); last.connect(dl); dl.connect(fb).connect(dl); dl.connect(mix); last = mix;
+  } else chain(f('highpass', 80));
+  last.connect(ctx.destination);
+  return input;
+}
+function startRing(ctx) {
+  const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
+  const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(); o1.frequency.value = 400; o2.frequency.value = 450;
+  o1.connect(g); o2.connect(g); o1.start(); o2.start();
+  const t0 = ctx.currentTime + 0.1;
+  for (let k = 0; k < 10; k++) { const t = t0 + k * 3; [[0, .4], [.6, 1]].forEach(([a, b]) => { g.gain.setValueAtTime(0.07, t + a); g.gain.setValueAtTime(0, t + b); }); }
+  return () => { try { o1.stop(); o2.stop(); g.disconnect(); } catch {} };
+}
+function tone(ctx, freq, beeps) {
+  const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
+  const o = ctx.createOscillator(); o.frequency.value = freq; o.connect(g); o.start();
+  const t0 = ctx.currentTime + 0.05;
+  for (let k = 0; k < beeps; k++) { g.gain.setValueAtTime(0.08, t0 + k * 0.75); g.gain.setValueAtTime(0, t0 + k * 0.75 + 0.375); }
+  o.stop(t0 + beeps * 0.75);
+}
+function playPcm(buf) {
+  const ctx = A.ctx; const i16 = new Int16Array(buf); if (!i16.length) return;
+  const f32 = new Float32Array(i16.length); for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768;
+  const b = ctx.createBuffer(1, f32.length, 24000); b.copyToChannel(f32, 0);
+  const src = ctx.createBufferSource(); src.buffer = b; src.connect(A.lineIn);
+  const t = Math.max(ctx.currentTime + 0.04, A.nextT); src.start(t); A.nextT = t + b.duration;
+  A.sources.add(src); src.onended = () => { A.sources.delete(src); if (!A.sources.size) $('#cAv').classList.remove('talk'); };
+  $('#cAv').classList.add('talk');
+}
+function stopPlayback() { A.sources.forEach(s => { try { s.stop() } catch {} }); A.sources.clear(); A.nextT = 0; $('#cAv').classList.remove('talk'); }
+function wav(chunks, len) {
+  const out = new DataView(new ArrayBuffer(44 + len * 2)); const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); out.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, len * 2, true);
+  let o = 44; for (const c of chunks) for (let i = 0; i < c.length; i++, o += 2) out.setInt16(o, c[i], true);
+  return new Blob([out.buffer], { type: 'audio/wav' });
+}
+
+// ── call flow ─────────────────────────────────────────────────────────────
+let C = null; // current call state
+window.startCall = async i => {
+  const p = items[i]; if (!p || p.error) return;
+  $('#cAv').textContent = p.avatar || '🙂'; $('#cNm').textContent = p.name; $('#cCo').textContent = `${p.role} · ${p.company}`;
+  $('#cSt').textContent = 'Allow the microphone…'; $('#caps').innerHTML = ''; $('#call').classList.add('open');
+  A.muted = false; $('#muteBtn').classList.remove('on'); A.rec = []; A.recLen = 0; A.extras = [];
+  C = { persona: p, index: i, callId: null, ws: null, started: 0, timer: null, ended: false, hungUp: false, wake: null };
   try {
-    const r = await api('/api/outcome', { method: 'POST', body: JSON.stringify({ result }) });
-    $('#callVeil').classList.remove('open');
-    const s = r.stats; const rate = s.calls ? Math.round(s.wins / s.calls * 100) : 0;
-    toast(`Logged. ${s.calls} calls · ${rate}% win rate.${r.reveal ? '<br><br>🕵️ ' + esc(r.reveal) : ''}`, r.reveal ? 9000 : 4000);
-    const f = $('#feed'); f.scrollBy({ top: f.clientHeight, behavior: 'smooth' });
-  } catch (e) { toast(esc(e.message)); }
+    A.ctx = new (window.AudioContext || window.webkitAudioContext)(); await A.ctx.resume();
+    A.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    await A.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+  } catch (e) { endUi(); toast('Microphone blocked. Allow mic access for this site and try again.'); return; }
+  try { C.wake = await navigator.wakeLock?.request('screen'); } catch {}
+  A.lineIn = buildLine(A.ctx, p.line || 'clean');
+  $('#cSt').textContent = 'Calling…';
+  const stopRing = startRing(A.ctx); const ringStart = Date.now();
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws/call?code=${encodeURIComponent(code)}&id=${encodeURIComponent(p.id)}`);
+  ws.binaryType = 'arraybuffer'; C.ws = ws;
+  ws.onmessage = ev => {
+    if (typeof ev.data !== 'string') { playPcm(ev.data); return; }
+    const m = JSON.parse(ev.data);
+    if (m.type === 'connected') {
+      C.callId = m.callId;
+      const wait = Math.max(0, 3600 + Math.random() * 3000 - (Date.now() - ringStart)); // let it ring a bit
+      setTimeout(() => { if (C?.ended) return; stopRing(); ws.send(JSON.stringify({ type: 'pickup' })); goLive(); }, wait);
+    } else if (m.type === 'interrupted') stopPlayback();
+    else if (m.type === 'caption') addCaption(m.role, m.text);
+    else if (m.type === 'hangup') { C.hungUp = true; $('#cSt').textContent = 'Hanging up…'; }
+    else if (m.type === 'warning') toast(esc(m.message));
+    else if (m.type === 'error') { stopRing(); toast(esc(m.message), 8000); }
+    else if (m.type === 'ended') { stopRing(); finishCall(m.reason); }
+  };
+  ws.onclose = () => { stopRing(); if (C && !C.ended) finishCall('closed'); };
 };
+function goLive() {
+  C.started = Date.now(); $('#cSt').textContent = '00:00';
+  const src = A.ctx.createMediaStreamSource(A.mic);
+  A.node = new AudioWorkletNode(A.ctx, 'cap');
+  const silent = A.ctx.createGain(); silent.gain.value = 0;
+  src.connect(A.node); A.node.connect(silent).connect(A.ctx.destination);
+  A.node.port.onmessage = e => {
+    if (!C || C.ended) return;
+    const chunk = new Int16Array(e.data);
+    if (A.recLen + chunk.length <= MAX_REC) { A.rec.push(chunk); A.recLen += chunk.length; }
+    if (!A.muted && C.ws.readyState === 1) C.ws.send(e.data);
+  };
+  C.timer = setInterval(() => {
+    const s = Math.floor((Date.now() - C.started) / 1000);
+    if (!C.hungUp) $('#cSt').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    if (s >= 12 * 60) endCall();
+  }, 500);
+}
+function addCaption(role, text) {
+  const box = $('#caps'); let last = box.lastElementChild;
+  if (!last || !last.classList.contains(role)) { last = document.createElement('div'); last.className = 'cap ' + role; box.appendChild(last); }
+  last.textContent += text; box.scrollTop = box.scrollHeight;
+}
+$('#ccBtn').onclick = () => { const on = $('#caps').classList.toggle('on'); $('#ccBtn').classList.toggle('on', on); $('#cFill').style.display = on ? 'none' : ''; };
+$('#muteBtn').onclick = () => { A.muted = !A.muted; $('#muteBtn').classList.toggle('on', A.muted); };
+$('#endBtn').onclick = () => endCall();
+function endCall() {
+  if (!C || C.ended) return;
+  if (C.ws?.readyState === 1 && C.callId) C.ws.send(JSON.stringify({ type: 'end' }));
+  finishCall('caller_ended');
+}
+function cleanupAudio() {
+  stopPlayback();
+  try { A.node?.disconnect(); } catch {}
+  A.mic?.getTracks().forEach(t => t.stop());
+  A.extras.forEach(s => { try { s.stop() } catch {} });
+}
+function endUi() { $('#call').classList.remove('open'); try { A.mic?.getTracks().forEach(t => t.stop()); A.ctx?.close(); } catch {} }
+async function finishCall(reason) {
+  if (!C || C.ended) return; C.ended = true;
+  clearInterval(C.timer); try { C.wake?.release(); } catch {}
+  const talked = C.started && C.callId;
+  if (reason === 'prospect_hung_up') { $('#cSt').textContent = `${C.persona.name.split(' ')[0]} hung up`; tone(A.ctx, 425, 3); }
+  setTimeout(() => {
+    cleanupAudio(); try { C.ws?.close(); } catch {}
+    setTimeout(() => { try { A.ctx?.close(); } catch {} }, 2500);
+    $('#call').classList.remove('open');
+    if (talked) showReport(); else { C = null; }
+  }, reason === 'prospect_hung_up' ? 2300 : 300);
+}
 
-// ── stats ──
+// ── report ────────────────────────────────────────────────────────────────
+async function showReport() {
+  const r = $('#report'); const call = C;
+  r.innerHTML = `<div class="loading"><div class="spin"></div><div><b style="color:var(--text)">Coach is listening back to your call…</b><br><br>Checking confidence, stutters, filler words and every line you said. ~20s.</div></div>`;
+  r.classList.add('open');
+  try {
+    const res = await fetch('/api/feedback/' + call.callId, { method: 'POST', headers: { 'x-access-code': code, 'Content-Type': 'audio/wav' }, body: wav(A.rec, A.recLen) });
+    const fb = await res.json(); if (!res.ok) throw new Error(fb.error || 'Feedback failed');
+    renderReport(fb, call);
+  } catch (e) {
+    r.innerHTML = `<div class="loading"><div style="font-size:40px">⚠️</div><div>${esc(e.message)}</div></div><div class="r-foot"><button class="btn2" onclick="closeReport(false)">Back</button><button class="btn2 go" onclick="showReport()">Retry</button></div>`;
+  }
+}
+const resultBadge = { win: ['✅ WON', 'rgba(34,195,154,.18)', 'var(--green)'], lose: ['❌ LOST', 'rgba(255,97,97,.16)', 'var(--red)'], hung_up: ['📵 HUNG UP', 'rgba(255,97,97,.16)', 'var(--red)'], stalled: ['⏸ STALLED', 'rgba(245,192,78,.16)', 'var(--amber)'] };
+function renderReport(fb, call) {
+  const p = call.persona; const sc = Math.max(0, Math.min(100, Number(fb.score) || 0));
+  const col = sc >= 75 ? 'var(--green)' : sc >= 50 ? 'var(--amber)' : 'var(--red)';
+  const [bt, bbg, bc] = resultBadge[fb.result] || resultBadge.stalled;
+  const d = fb.delivery || {}; const conf = Math.max(0, Math.min(10, Number(d.confidence) || 0));
+  const list = a => (a || []).map(x => `<div class="li">${esc(x)}</div>`).join('');
+  $('#report').innerHTML = `<div class="r-scroll">
+    <div class="r-head"><div class="ring" style="border:5px solid ${col};color:${col}">${sc}</div>
+      <div><span class="badge" style="background:${bbg};color:${bc}">${bt}</span><div class="verdict">${esc(fb.verdict)}</div></div></div>
+    <div class="small">${esc(p.name)} · ${esc(p.company)} · ${esc(p.difficulty)}</div>
+    ${fb.reveal ? `<div class="reveal">🕵️ ${esc(fb.reveal)}</div>` : ''}
+    <div class="box"><div class="lbl"><span>Delivery</span><span>${conf}/10 confidence</span></div>
+      <div class="bar"><i style="width:${conf * 10}%;background:${conf >= 7 ? 'var(--green)' : conf >= 5 ? 'var(--amber)' : 'var(--red)'}"></i></div>
+      ${(d.fillerWords || []).length ? `<div class="pills">${d.fillerWords.map(f => `<span class="pill">"${esc(f.word)}" ×${esc(f.count)}</span>`).join('')}</div>` : ''}
+      ${d.stutters ? `<div class="kv"><b>Hesitation:</b> ${esc(d.stutters)}</div>` : ''}
+      ${d.pace ? `<div class="kv"><b>Pace:</b> ${esc(d.pace)}</div>` : ''}
+      ${d.tone ? `<div class="kv"><b>Tone:</b> ${esc(d.tone)}</div>` : ''}</div>
+    <div class="box"><div class="lbl"><span>Your lines, rewritten</span></div>
+      ${(fb.lines || []).map(l => `<div class="ln"><div class="said">“${esc(l.youSaid)}”</div><div class="prob">${esc(l.problem)}</div><div class="better">→ “${esc(l.better)}”</div></div>`).join('')}</div>
+    <div class="box"><div class="lbl"><span>Negotiation</span></div>${list(fb.negotiation)}</div>
+    <div class="box"><div class="lbl"><span>What you missed</span></div>${list(fb.missed)}</div>
+    <div class="box"><div class="lbl"><span>Vocabulary to steal</span></div>
+      ${(fb.vocabulary || []).map(v => `<div class="voc"><b>${esc(v.phrase)}</b><div>${esc(v.meaning)}</div><i>“${esc(v.example)}”</i></div>`).join('')}</div>
+    ${fb.drill ? `<div class="box"><div class="lbl"><span>Drill for next call</span></div><div class="kv">${esc(fb.drill)}</div></div>` : ''}
+    <div class="box"><div class="lbl"><span>Transcript</span><button class="tag" onclick="this.closest('.box').querySelector('.trs').hidden^=1">show</button></div>
+      <div class="trs" hidden>${(fb.transcript || []).map(t => `<div class="tr"><b>${t.role === 'you' ? 'You' : esc(p.name.split(' ')[0])}:</b> ${esc(t.text)}</div>`).join('')}</div></div>
+  </div>
+  <div class="r-foot"><button class="btn2" onclick="closeReport(false)">Call again</button><button class="btn2 go" onclick="closeReport(true)">Next prospect →</button></div>`;
+}
+window.closeReport = next => {
+  const call = C; C = null; $('#report').classList.remove('open');
+  if (next) { const f = $('#feed'); f.scrollTo({ top: (call.index + 1) * f.clientHeight, behavior: 'smooth' }); setTimeout(fill, 400); }
+  else if (call) startCall(call.index);
+};
+window.showReport = showReport;
+
+// ── stats ─────────────────────────────────────────────────────────────────
 $('#statsBtn').onclick = async () => {
-  let s, info;
-  try { [s, info] = await Promise.all([api('/api/stats'), api('/api/info')]); } catch (e) { toast(esc(e.message)); return; }
+  let s; try { s = await api('/api/stats'); } catch (e) { toast(esc(e.message)); return; }
   const rate = s.calls ? Math.round(s.wins / s.calls * 100) : 0;
   const row = d => { const x = s.byDifficulty[d]; return `<div class="rec"><span>${d[0].toUpperCase() + d.slice(1)}</span><span>${x.wins}/${x.calls} won</span></div>` };
   const icon = r => ({ win: '✅', lose: '❌', hung_up: '📵', stalled: '⏸' }[r] || '•');
-  $('#statsSheet').innerHTML = `<div class="grab"></div><h2>Your training</h2><div class="sub">Every call you log, here or via Maya</div>
-    <div class="big"><div><b>${s.calls}</b><span>calls</span></div><div><b>${rate}%</b><span>win rate</span></div><div><b>${s.streak}</b><span>day streak</span></div></div>
+  $('#statsSheet').innerHTML = `<div class="grab"></div><h2>Your training</h2><div class="sub">Every call, scored by the coach</div>
+    <div class="big"><div><b>${s.calls}</b><span>calls</span></div><div><b>${rate}%</b><span>win rate</span></div><div><b>${s.avgScore ?? '–'}</b><span>avg score</span></div><div><b>${s.streak}</b><span>day streak</span></div></div>
     ${row('easy')}${row('medium')}${row('hard')}
-    <div class="divider"></div><div class="lbl"><span>Recent</span></div>
-    ${s.recent.length ? s.recent.map(r => `<div class="rec"><span>${icon(r.result)} ${esc(r.name)}${r.isTimeWaster ? ' 🕵️' : ''}</span><span class="small">${r.difficulty}</span></div>`).join('') : '<div class="small">No calls yet.</div>'}
-    <div class="divider"></div><div class="lbl"><span>Connect Maya</span></div>
-    <div class="small">Sesame → tap Maya → Apps → Add custom app. Name: RevWise Trainer. URL:</div>
-    <code>${esc(info.mcpUrl)}</code>
-    <div class="row"><button class="btn2" id="copyUrl">Copy URL</button><button class="btn2" id="logout">Log out</button></div>`;
-  $('#copyUrl').onclick = async () => { try { await navigator.clipboard.writeText(info.mcpUrl); toast('Copied') } catch { toast('Long-press the URL to copy') } };
+    <div class="lbl" style="margin-top:18px"><span>Recent</span></div>
+    ${s.recent.length ? s.recent.map(r => `<div class="rec"><span>${icon(r.result)} ${esc(r.name)}${r.isTimeWaster ? ' 🕵️' : ''}</span><span class="small">${r.score ?? ''} · ${r.difficulty}</span></div>`).join('') : '<div class="small">No calls yet.</div>'}
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn2" id="logout">Log out</button></div>`;
   $('#logout').onclick = () => { localStorage.removeItem('rw_code'); location.reload() };
   $('#statsVeil').classList.add('open');
 };
+$('#statsVeil').addEventListener('click', e => { if (e.target.id === 'statsVeil') e.target.classList.remove('open') });
 
-document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e => { if (e.target === v) v.classList.remove('open') }));
-
-// ── boot ──
 function start() { $('#login').style.display = 'none'; setDiff(diff); }
 (async () => { if (code && await login(code)) start(); })();
 </script>

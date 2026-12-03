@@ -1,43 +1,19 @@
 # RevWise Call Trainer
 
-TikTok-style cold-call trainer for RevWise. Swipe through endless prospects that Claude invents on the spot (easy, medium, hard). Tap **Call**, open Sesame, say "Load my persona", and Maya answers the phone as that prospect.
+A private cold-call and negotiation simulator. Swipe through endless prospects, tap **Start call**, and talk to them live: different voices, accents and phone-line quality, and they can hang up on you. After every call, a coach listens back to your recording and gives you harsh, specific feedback: confidence, stutters, filler words, better lines, negotiation mistakes and vocabulary.
 
-5% of prospects are secret time wasters: they sound normal but can't be closed. Neither you nor the feed can tell. It is revealed only after you log the outcome.
+- **Easy:** genuinely needs RevWise. **Medium:** needs data and convincing. **Hard:** tough corporate buyer with a proper business case.
+- 5% of prospects are secret time wasters, revealed only in the report.
 
-## Deploy on Railway (phone friendly)
+## Setup (Railway)
+Variables:
+- `GEMINI_API_KEY`: free key from aistudio.google.com → Get API key
+- `TRAINER_ACCESS_CODE`: your password
+- `ANTHROPIC_API_KEY` (optional): Claude writes the prospects instead of Gemini
 
-1. railway.app → sign in with GitHub → **New Project** → **Deploy from GitHub repo** → pick this repo.
-2. Open the service → **Variables** → add:
-   - `ANTHROPIC_API_KEY`: from console.anthropic.com (API keys). Needs a few € of credit.
-   - `TRAINER_ACCESS_CODE`: any password you choose. You type it in the app and when connecting Sesame.
-   - `AUTH_SECRET`: any long random string (keeps Maya signed in across redeploys).
-3. **Settings → Networking → Generate Domain**. That's your app URL.
-4. Open the URL on your phone → enter the access code → swipe. Add it to your home screen for a full-screen app.
+Settings → Networking → Generate Domain. Open it on your phone, add to home screen.
 
-Optional: add a Railway volume mounted at `/app/data` so your stats survive redeploys.
+Optional: a volume mounted at `/app/data` keeps your stats across redeploys.
 
-## Connect Maya
-
-Sesame → tap Maya → **Apps** → **Add custom app**
-- Name: `RevWise Trainer`
-- URL: `https://YOUR-DOMAIN/mcp`
-
-Sign in with your access code. Maya gets four tools: `load_current_persona`, `new_random_persona`, `log_outcome`, `get_stats`.
-
-## Using it
-
-1. Swipe to a prospect, read the case, tap **Call**.
-2. In Sesame, call Maya and say **"Load my persona"**. She answers in character.
-3. Pitch. Say **"End call, how did I do?"** for feedback; she logs the result.
-
-Voice only: "Give me a hard random prospect" works too.
-
-If "Add custom app" isn't on your Sesame account yet, use **Copy manual prompt** on the call sheet and paste it to Maya (no hidden character sheet or time-waster twist in that mode).
-
-## Settings
-
-| Variable | Default | |
-|---|---|---|
-| `CLAUDE_MODEL` | `claude-sonnet-5-5` | Model that writes the prospects |
-| `DATA_DIR` | `./data` | Where stats are saved |
-| `BASE_URL` | auto (Railway domain) | Override public URL |
+## Advanced
+`GEMINI_LIVE_MODEL`, `GEMINI_TEXT_MODEL`, `CLAUDE_MODEL` override the models. The app tries current Gemini Live models in order and falls back automatically.

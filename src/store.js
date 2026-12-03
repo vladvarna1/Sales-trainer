@@ -42,14 +42,16 @@ export function getStats() {
     else if (i === 0 && d === today) continue;
     else break;
   }
+  const scored = out.filter(o => typeof o.score === 'number');
   return {
+    avgScore: scored.length ? Math.round(scored.reduce((a, o) => a + o.score, 0) / scored.length) : null,
     calls: out.length,
     wins: out.filter(o => o.result === 'win').length,
     wastersMet: out.filter(o => o.isTimeWaster).length,
     streak,
     byDifficulty: by,
     recent: out.slice(-8).reverse().map(o => ({
-      name: o.name, difficulty: o.difficulty, result: o.result, isTimeWaster: o.isTimeWaster
+      name: o.name, difficulty: o.difficulty, result: o.result, score: o.score, isTimeWaster: o.isTimeWaster
     }))
   };
 }

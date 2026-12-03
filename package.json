@@ -1,16 +1,19 @@
 {
   "name": "revwise-sales-trainer",
-  "version": "2.0.0",
-  "description": "TikTok-style cold call trainer for RevWise, with an MCP server so Sesame's Maya plays the prospects",
+  "version": "3.0.0",
+  "description": "Private cold-call and negotiation simulator for RevWise: live voice prospects via Gemini Live, harsh audio-based feedback",
   "type": "module",
   "main": "src/index.js",
-  "scripts": { "start": "node src/index.js" },
-  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "cors": "^2.8.6",
+    "@google/genai": "^3.7.0",
     "express": "^5.3.0",
-    "zod": "^3.25.76"
+    "ws": "^8.23.1"
   }
 }
