@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RevWise Call Trainer</title>
+<style>
+:root{--bg:#0b0b10;--card:#15151d;--card2:#1c1c27;--line:#2a2a38;--text:#f2f2f7;--muted:#9a9ab0;--accent:#7c6cf0;--green:#22c39a;--amber:#f5c04e;--red:#ff6161;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* login */
+#login{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#221a44,var(--bg) 65%);z-index:50}
+#login h1{font-size:28px;font-weight:800;margin:14px 0 6px}#login p{color:var(--muted);font-size:15px;line-height:1.5;max-width:300px}
+#login input{margin-top:26px;width:100%;max-width:320px;padding:15px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:#fff;font-size:17px;text-align:center}
+.primary{width:100%;max-width:320px;margin-top:12px;padding:16px;border-radius:16px;background:var(--accent);font-weight:700;font-size:16px}
+.err{color:var(--red);font-size:14px;margin-top:10px;min-height:18px}
+
+/* top bar */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(var(--safe-t) + 10px) 14px 14px;display:flex;align-items:center;gap:8px;background:linear-gradient(var(--bg) 55%,transparent)}
+.chips{display:flex;gap:6px;flex:1}
+.chip{padding:8px 13px;border-radius:20px;font-size:13px;font-weight:700;background:rgba(255,255,255,.07);color:var(--muted)}
+.chip.on[data-d=easy]{background:rgba(34,195,154,.18);color:var(--green)}
+.chip.on[data-d=medium]{background:rgba(245,192,78,.18);color:var(--amber)}
+.chip.on[data-d=hard]{background:rgba(255,97,97,.18);color:var(--red)}
+.statbtn{padding:8px 12px;border-radius:20px;background:rgba(255,255,255,.07);font-size:13px;font-weight:700}
+
+/* feed */
+#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(var(--safe-t) + 66px) 16px calc(var(--safe-b) + 18px);display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% -10%,var(--tint,#221a44),transparent 60%);pointer-events:none}
+.slide>*{position:relative}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:54px;height:54px;border-radius:17px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:27px;border:1px solid var(--line);flex-shrink:0}
+.who-t{flex:1;min-width:0}.nm{font-size:18px;font-weight:800}.rl{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mood{font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;letter-spacing:.3px;background:rgba(255,255,255,.08)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 15px}
+.lbl{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;background:rgba(124,108,240,.18);color:#b6acff;text-transform:none;letter-spacing:0}
+.pitch{font-size:13px;color:#b6acff;font-weight:600;margin-bottom:8px}
+.ct{font-size:16px;font-weight:800;line-height:1.3;margin-bottom:6px}.cb{font-size:14px;color:#cfcfdc;line-height:1.55}
+.obj{font-size:13.5px;color:#cfcfdc;line-height:1.45;padding-left:14px;position:relative;margin-bottom:7px}.obj:last-child{margin-bottom:0}
+.obj::before{content:"“";position:absolute;left:0;color:var(--muted);font-weight:800}
+.wl{display:flex;gap:8px}.wl div{flex:1;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.35}
+.w{background:rgba(34,195,154,.1);color:#7be3c4}.l{background:rgba(255,97,97,.1);color:#ff9d9d}
+.wl b{display:block;font-size:10px;letter-spacing:1px;margin-bottom:3px;opacity:.8}
+.tips{display:none}.tips.open{display:block}
+.tip{font-size:13px;color:#cfcfdc;line-height:1.45;margin-bottom:6px}
+.spacer{flex:1}
+.actions{display:flex;gap:10px}
+.call{flex:1;padding:16px;border-radius:18px;background:linear-gradient(135deg,#22c39a,#18a0b8);font-weight:800;font-size:16px;box-shadow:0 6px 24px rgba(34,195,154,.3)}
+.ghost{padding:16px 16px;border-radius:18px;border:1px solid var(--line);font-weight:700;color:var(--muted);font-size:14px}
+.hint{text-align:center;font-size:11px;color:var(--muted);letter-spacing:.6px;margin-top:2px}
+
+/* skeleton */
+.sk{background:linear-gradient(90deg,var(--card) 0%,var(--card2) 50%,var(--card) 100%);background-size:200% 100%;animation:sh 1.3s infinite;border-radius:18px}
+@keyframes sh{to{background-position:-200% 0}}
+.gen{text-align:center;color:var(--muted);font-size:14px;margin-top:4px}
+
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:30;display:none;align-items:flex-end}
+.veil.open{display:flex}
+.sheet{width:100%;max-height:88%;overflow-y:auto;background:var(--card);border-top-left-radius:26px;border-top-right-radius:26px;border:1px solid var(--line);padding:12px 20px calc(var(--safe-b) + 22px);animation:up .28s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 18px}
+.sheet h2{font-size:20px;font-weight:800;margin-bottom:4px}.sheet .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.step{display:flex;gap:12px;margin-bottom:12px;font-size:15px;line-height:1.45}.step .n{width:26px;height:26px;border-radius:13px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.say{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;margin-top:6px;display:inline-block}
+.row{display:flex;gap:8px;margin-top:8px}
+.btn2{flex:1;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px;text-align:center;text-decoration:none;color:var(--text)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.res button{padding:14px;border-radius:14px;font-weight:800;font-size:14px}
+.r-win{background:rgba(34,195,154,.16);color:var(--green)}.r-lose{background:rgba(255,97,97,.14);color:var(--red)}
+.r-hung{background:rgba(255,255,255,.07)}.r-stall{background:rgba(245,192,78,.14);color:var(--amber)}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.big{display:flex;gap:10px;margin-bottom:16px}.big div{flex:1;background:var(--card2);border-radius:14px;padding:12px;text-align:center}
+.big b{display:block;font-size:22px}.big span{font-size:11px;color:var(--muted)}
+.rec{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+code{display:block;word-break:break-all;background:var(--card2);padding:10px 12px;border-radius:10px;font-size:13px;color:#b6acff;margin-top:6px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 20px);z-index:40;background:#24243a;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.45;display:none}
+.toast.show{display:block;animation:up .25s}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div style="font-size:46px">📞</div>
+  <h1>RevWise Call Trainer</h1>
+  <p>Swipe through endless cold-call prospects. Tap Call and Maya plays them.</p>
+  <input id="code" type="password" placeholder="Access code" autocomplete="current-password">
+  <button class="primary" id="loginBtn">Start</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div class="top">
+  <div class="chips">
+    <button class="chip" data-d="easy">Easy</button>
+    <button class="chip" data-d="medium">Medium</button>
+    <button class="chip" data-d="hard">Hard</button>
+  </div>
+  <button class="statbtn" id="statsBtn">📊</button>
+</div>
+
+<div id="feed"></div>
+
+<div class="veil" id="callVeil"><div class="sheet" id="callSheet"></div></div>
+<div class="veil" id="statsVeil"><div class="sheet" id="statsSheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+};
+let code = store.get('rw_code', '');
+let diff = store.get('rw_diff', 'easy');
+let items = [];      // personas or {error} placeholders
+let inflight = 0;
+let gen = 0;         // bumps when difficulty changes, to drop stale responses
+let current = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tints = { easy: '#123a30', medium: '#3a2e10', hard: '#3a1414' };
+const moodColor = m => /hostile|irritated|dismissive/i.test(m) ? 'var(--red)' : /sceptical|guarded|negotiating|busy/i.test(m) ? 'var(--amber)' : /analytical/i.test(m) ? '#74b9ff' : 'var(--green)';
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'x-access-code': code, ...(opts.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { status: r.status });
+  return j;
+}
+
+function toast(msg, ms = 5000) {
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ── login ──
+async function login(c) {
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }) }).then(r => r.json()).catch(() => ({}));
+  return r.ok;
+}
+$('#loginBtn').onclick = async () => {
+  const c = $('#code').value.trim();
+  if (await login(c)) { code = c; store.set('rw_code', c); start(); }
+  else $('#loginErr').textContent = 'Wrong code';
+};
+$('#code').onkeydown = e => { if (e.key === 'Enter') $('#loginBtn').click() };
+
+// ── feed ──
+function setDiff(d) {
+  diff = d; store.set('rw_diff', d); gen++;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.d === d));
+  items = []; inflight = 0; $('#feed').scrollTop = 0; render(); fill();
+}
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => setDiff(c.dataset.d));
+
+function fill() {
+  const idx = currentIndex();
+  const want = idx + 3; // keep 2 ahead ready
+  while (items.length + inflight < want && inflight < 2) load();
+}
+
+async function load() {
+  inflight++; render();
+  const g = gen;
+  try {
+    const p = await api('/api/persona?difficulty=' + diff);
+    if (g !== gen) return;
+    items.push(p);
+  } catch (e) {
+    if (g !== gen) return;
+    if (e.status === 401) { localStorage.removeItem('rw_code'); location.reload(); return; }
+    items.push({ error: e.message });
+  } finally {
+    if (g === gen) { inflight--; render(); }
+  }
+}
+
+function currentIndex() {
+  const f = $('#feed');
+  return Math.round(f.scrollTop / (f.clientHeight || 1));
+}
+
+function cardHTML(p, i) {
+  if (p.error) return `<section class="slide"><div class="box"><div class="ct">Couldn't generate this prospect</div><div class="cb">${esc(p.error)}</div></div><button class="call" onclick="retry(${i})">Try again</button></section>`;
+  return `<section class="slide" style="--tint:${tints[p.difficulty]}">
+    <div class="who">
+      <div class="av">${esc(p.avatar || '🙂')}</div>
+      <div class="who-t"><div class="nm">${esc(p.name)}</div><div class="rl">${esc(p.role)} · ${esc(p.company)}</div></div>
+      <div class="mood" style="color:${moodColor(p.mood)}">${esc(p.mood)}</div>
+    </div>
+    <div class="box">
+      <div class="lbl"><span>Business case</span><span class="tag">${esc(p.niche)}</span></div>
+      <div class="pitch">Pitch: ${esc(p.service)}</div>
+      <div class="ct">${esc(p.caseTitle)}</div>
+      <div class="cb">${esc(p.caseBody)}</div>
+    </div>
+    <div class="box">
+      <div class="lbl"><span>Likely objections</span></div>
+      ${(p.objections || []).map(o => `<div class="obj">${esc(o)}</div>`).join('')}
+    </div>
+    <div class="wl"><div class="w"><b>WIN</b>${esc(p.winCondition)}</div><div class="l"><b>LOSE</b>${esc(p.loseCondition)}</div></div>
+    <div class="box tips" id="tips-${i}">
+      <div class="lbl"><span>Coach tips</span></div>
+      <div class="tip"><b>Opener:</b> ${esc(p.openerTip)}</div>
+      ${(p.tips || []).map(t => `<div class="tip">→ ${esc(t)}</div>`).join('')}
+    </div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <button class="ghost" onclick="document.getElementById('tips-${i}').classList.toggle('open')">Tips</button>
+      <button class="call" onclick="call(${i})">📞 Call</button>
+    </div>
+    <div class="hint">SWIPE UP FOR NEXT PROSPECT</div>
+  </section>`;
+}
+
+function skeletonHTML(first) {
+  return `<section class="slide">
+    <div class="who"><div class="av sk"></div><div class="who-t"><div class="sk" style="height:18px;width:60%"></div><div class="sk" style="height:12px;width:80%;margin-top:8px"></div></div></div>
+    <div class="sk" style="height:170px"></div><div class="sk" style="height:120px"></div><div class="sk" style="height:60px"></div>
+    <div class="gen">${first ? 'Claude is inventing your first prospect… (10–20s)' : 'Generating next prospect…'}</div>
+  </section>`;
+}
+
+function render() {
+  const f = $('#feed'); const top = f.scrollTop;
+  let html = items.map(cardHTML).join('');
+  if (inflight > 0) html += skeletonHTML(items.length === 0);
+  f.innerHTML = html; f.scrollTop = top;
+}
+
+window.retry = i => { items.splice(i, 1); render(); fill(); };
+let scrollT;
+$('#feed').addEventListener('scroll', () => { clearTimeout(scrollT); scrollT = setTimeout(fill, 120) }, { passive: true });
+
+// ── call flow ──
+window.call = async i => {
+  const p = items[i];
+  let sel;
+  try { sel = await api('/api/select', { method: 'POST', body: JSON.stringify({ id: p.id }) }); }
+  catch (e) { toast(esc(e.message)); return; }
+  current = { ...p, fallback: sel.fallbackPrompt };
+  $('#callSheet').innerHTML = `<div class="grab"></div>
+    <h2>${esc(p.avatar)} ${esc(p.name)} is ready</h2>
+    <div class="sub">${esc(p.role)} · ${esc(p.company)}</div>
+    <div class="step"><div class="n">1</div><div>Open the <b>Sesame</b> app and start a call with Maya</div></div>
+    <div class="step"><div class="n">2</div><div>Say:<br><span class="say">"Load my persona"</span><div class="small" style="margin-top:6px">She answers the phone as ${esc(p.name.split(' ')[0])}. Pitch away.</div></div></div>
+    <div class="step"><div class="n">3</div><div>When you're done, say <span class="say">"End call, how did I do?"</span> She'll give feedback and log the result.</div></div>
+    <div class="row"><a class="btn2" href="https://app.sesame.com" target="_blank" rel="noopener">Open Sesame</a><button class="btn2" id="copyFb">Copy manual prompt</button></div>
+    <div class="small" style="margin-top:8px">Manual prompt is only for when the trainer app isn't connected in Sesame yet. It skips Maya's hidden character sheet.</div>
+    <div class="divider"></div>
+    <div class="lbl"><span>Log it yourself (if Maya didn't)</span></div>
+    <div class="res">
+      <button class="r-win" onclick="outcome('win')">✅ Won</button>
+      <button class="r-lose" onclick="outcome('lose')">❌ Lost</button>
+      <button class="r-hung" onclick="outcome('hung_up')">📵 Hung up</button>
+      <button class="r-stall" onclick="outcome('stalled')">⏸ Stalled</button>
+    </div>`;
+  $('#copyFb').onclick = async () => {
+    try { await navigator.clipboard.writeText(current.fallback); toast('Prompt copied. Paste it to Maya in a text chat, then call her.'); }
+    catch { toast('Copy blocked by the browser. Long-press to copy:<br><br>' + esc(current.fallback), 15000); }
+  };
+  $('#callVeil').classList.add('open');
+};
+
+window.outcome = async result => {
+  try {
+    const r = await api('/api/outcome', { method: 'POST', body: JSON.stringify({ result }) });
+    $('#callVeil').classList.remove('open');
+    const s = r.stats; const rate = s.calls ? Math.round(s.wins / s.calls * 100) : 0;
+    toast(`Logged. ${s.calls} calls · ${rate}% win rate.${r.reveal ? '<br><br>🕵️ ' + esc(r.reveal) : ''}`, r.reveal ? 9000 : 4000);
+    const f = $('#feed'); f.scrollBy({ top: f.clientHeight, behavior: 'smooth' });
+  } catch (e) { toast(esc(e.message)); }
+};
+
+// ── stats ──
+$('#statsBtn').onclick = async () => {
+  let s, info;
+  try { [s, info] = await Promise.all([api('/api/stats'), api('/api/info')]); } catch (e) { toast(esc(e.message)); return; }
+  const rate = s.calls ? Math.round(s.wins / s.calls * 100) : 0;
+  const row = d => { const x = s.byDifficulty[d]; return `<div class="rec"><span>${d[0].toUpperCase() + d.slice(1)}</span><span>${x.wins}/${x.calls} won</span></div>` };
+  const icon = r => ({ win: '✅', lose: '❌', hung_up: '📵', stalled: '⏸' }[r] || '•');
+  $('#statsSheet').innerHTML = `<div class="grab"></div><h2>Your training</h2><div class="sub">Every call you log, here or via Maya</div>
+    <div class="big"><div><b>${s.calls}</b><span>calls</span></div><div><b>${rate}%</b><span>win rate</span></div><div><b>${s.streak}</b><span>day streak</span></div></div>
+    ${row('easy')}${row('medium')}${row('hard')}
+    <div class="divider"></div><div class="lbl"><span>Recent</span></div>
+    ${s.recent.length ? s.recent.map(r => `<div class="rec"><span>${icon(r.result)} ${esc(r.name)}${r.isTimeWaster ? ' 🕵️' : ''}</span><span class="small">${r.difficulty}</span></div>`).join('') : '<div class="small">No calls yet.</div>'}
+    <div class="divider"></div><div class="lbl"><span>Connect Maya</span></div>
+    <div class="small">Sesame → tap Maya → Apps → Add custom app. Name: RevWise Trainer. URL:</div>
+    <code>${esc(info.mcpUrl)}</code>
+    <div class="row"><button class="btn2" id="copyUrl">Copy URL</button><button class="btn2" id="logout">Log out</button></div>`;
+  $('#copyUrl').onclick = async () => { try { await navigator.clipboard.writeText(info.mcpUrl); toast('Copied') } catch { toast('Long-press the URL to copy') } };
+  $('#logout').onclick = () => { localStorage.removeItem('rw_code'); location.reload() };
+  $('#statsVeil').classList.add('open');
+};
+
+document.querySelectorAll('.veil').forEach(v => v.addEventListener('click', e => { if (e.target === v) v.classList.remove('open') }));
+
+// ── boot ──
+function start() { $('#login').style.display = 'none'; setDiff(diff); }
+(async () => { if (code && await login(code)) start(); })();
+</script>
+</body>
+</html>
