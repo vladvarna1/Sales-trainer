@@ -5,7 +5,8 @@ import { Modality } from '@google/genai';
 import { geminiClient, geminiJson, API_VERSIONS } from './llm.js';
 import { callInstructions } from './personas.js';
 import { checkAccessCode } from './auth.js';
-import { addOutcome, setCurrent } from './store.js';
+import { addOutcome, setCurrent, saveCall, getCall } from './store.js';
+import { publicView } from './personas.js';
 
 const LIVE_MODELS = [
   process.env.GEMINI_LIVE_MODEL,
@@ -14,7 +15,8 @@ const LIVE_MODELS = [
   'gemini-2.5-flash-native-audio-preview-09-2025'
 ].filter(Boolean);
 
-export const calls = new Map(); // callId -> { persona, transcript, startedAt, endedAt, hungUpByProspect, model }
+export const calls = new Map(); // callId -> { persona, transcript, audio, startedAt, endedAt, hungUpByProspect, model }
+const MAX_AUDIO_BYTES = 16000 * 2 * 60 * 9; // keep 9 min of the caller's voice for feedback
 
 function addLine(call, role, text) {
   if (!text) return;
@@ -83,7 +85,7 @@ export function attachCallServer(httpServer, personaCache) {
     if (!persona) { send({ type: 'error', message: 'That prospect expired. Swipe to a new one.' }); return ws.close(); }
 
     const callId = crypto.randomUUID();
-    const call = { id: callId, persona, transcript: [], startedAt: null, endedAt: null, hungUpByProspect: false };
+    const call = { id: callId, persona, transcript: [], audio: [], audioBytes: 0, startedAt: null, endedAt: null, hungUpByProspect: false };
     calls.set(callId, call);
     if (calls.size > 50) calls.delete(calls.keys().next().value);
     setCurrent(persona);
@@ -97,6 +99,8 @@ export function attachCallServer(httpServer, personaCache) {
       try { live?.session.close(); } catch {}
       send({ type: 'ended', callId, reason });
       setTimeout(() => ws.close(), 300);
+      // Report starts on the server right away, even if the phone closes the app.
+      if (call.startedAt) analyseCall(callId).catch(e => console.error('analysis failed:', e.message));
     };
 
     try {
@@ -134,6 +138,7 @@ export function attachCallServer(httpServer, personaCache) {
     ws.on('message', (data, isBinary) => {
       if (closed) return;
       if (isBinary) {
+        if (call.startedAt && call.audioBytes + data.length <= MAX_AUDIO_BYTES) { call.audio.push(Buffer.from(data)); call.audioBytes += data.length; }
         live.session.sendRealtimeInput({ audio: { data: Buffer.from(data).toString('base64'), mimeType: 'audio/pcm;rate=16000' } });
         return;
       }
@@ -189,23 +194,50 @@ Return ONLY JSON:
 Give 4-8 items in "lines", 3-5 in "negotiation", 2-4 in "missed", 5 in "vocabulary".`;
 }
 
-export async function analyseCall(callId, wavBuffer) {
+function wavFrom(chunks, bytes) {
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + bytes, 4); h.write('WAVE', 8); h.write('fmt ', 12);
+  h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22); h.writeUInt32LE(16000, 24);
+  h.writeUInt32LE(32000, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(bytes, 40);
+  return Buffer.concat([h, ...chunks]);
+}
+
+const running = new Map(); // callId -> promise
+
+export function analyseCall(callId) {
+  if (running.has(callId)) return running.get(callId);
   const call = calls.get(callId);
-  if (!call) throw new Error('Call not found (the server may have restarted)');
-  if (call.feedback) return call.feedback;
-  const parts = [{ text: feedbackPrompt(call) }];
-  if (wavBuffer?.length > 44) parts.push({ inlineData: { mimeType: 'audio/wav', data: wavBuffer.toString('base64') } });
-  const fb = await geminiJson(parts);
-  const result = ['win', 'lose', 'hung_up', 'stalled'].includes(fb.result) ? fb.result : (call.hungUpByProspect ? 'hung_up' : 'stalled');
-  fb.result = result;
+  const saved = getCall(callId);
+  if (!call) {
+    if (saved?.feedback) return Promise.resolve(saved.feedback);
+    return Promise.reject(new Error('This call is no longer on the server (it restarted). The transcript is in History.'));
+  }
+  if (call.feedback) return Promise.resolve(call.feedback);
   const p = call.persona;
-  addOutcome({ name: p.name, difficulty: p.difficulty, result, score: fb.score, isTimeWaster: p.isTimeWaster });
-  fb.reveal = p.isTimeWaster
-    ? (result === 'win'
-      ? 'Twist: this prospect was a secret time waster, built to be unclosable. You still got a yes.'
-      : 'Twist: this prospect was a secret time waster (5% chance). Nobody could have closed them. Judge the skills, not the result.')
-    : '';
-  fb.transcript = call.transcript;
-  call.feedback = fb;
-  return fb;
+  const seconds = call.startedAt ? Math.round(((call.endedAt || Date.now()) - call.startedAt) / 1000) : 0;
+  saveCall({ id: callId, at: call.startedAt || Date.now(), seconds, status: 'analysing', persona: publicView(p), transcript: call.transcript });
+
+  const job = (async () => {
+    const parts = [{ text: feedbackPrompt(call) }];
+    if (call.audioBytes > 3200) parts.push({ inlineData: { mimeType: 'audio/wav', data: wavFrom(call.audio, call.audioBytes).toString('base64') } });
+    const fb = await geminiJson(parts);
+    const result = ['win', 'lose', 'hung_up', 'stalled'].includes(fb.result) ? fb.result : (call.hungUpByProspect ? 'hung_up' : 'stalled');
+    fb.result = result;
+    if (!call.logged) { addOutcome({ name: p.name, difficulty: p.difficulty, result, score: fb.score, isTimeWaster: p.isTimeWaster }); call.logged = true; }
+    fb.reveal = p.isTimeWaster
+      ? (result === 'win'
+        ? 'Twist: this prospect was a secret time waster, built to be unclosable. You still got a yes.'
+        : 'Twist: this prospect was a secret time waster (5% chance). Nobody could have closed them. Judge the skills, not the result.')
+      : '';
+    fb.transcript = call.transcript;
+    call.feedback = fb;
+    call.audio = []; // free memory
+    saveCall({ id: callId, status: 'done', feedback: fb, error: null });
+    return fb;
+  })().catch(e => {
+    saveCall({ id: callId, status: 'error', error: e.message });
+    throw e;
+  }).finally(() => running.delete(callId));
+  running.set(callId, job);
+  return job;
 }

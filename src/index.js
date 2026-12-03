@@ -3,7 +3,7 @@ import http from 'http';
 import path from 'path';
 import { generatePersona, publicView } from './personas.js';
 import { attachCallServer, analyseCall } from './call.js';
-import { getStats } from './store.js';
+import { getStats, listCalls, getCall } from './store.js';
 import { checkAccessCode } from './auth.js';
 
 const app = express();
@@ -41,14 +41,16 @@ app.get('/api/persona', requireCode, async (req, res) => {
   }
 });
 
-// The phone uploads your side of the call (WAV) for delivery analysis.
-app.post('/api/feedback/:callId', requireCode, express.raw({ type: '*/*', limit: '25mb' }), async (req, res) => {
-  try {
-    res.json(await analyseCall(req.params.callId, Buffer.isBuffer(req.body) ? req.body : null));
-  } catch (e) {
-    console.error('feedback error:', e.message);
-    res.status(500).json({ error: e.message });
-  }
+// Call history and reports (reports are generated on the server when a call ends).
+app.get('/api/calls', requireCode, (req, res) => res.json(listCalls()));
+app.get('/api/calls/:id', requireCode, (req, res) => {
+  const c = getCall(req.params.id);
+  if (!c) return res.status(404).json({ error: 'Call not found' });
+  res.json(c);
+});
+app.post('/api/calls/:id/retry', requireCode, async (req, res) => {
+  try { res.json(await analyseCall(req.params.id)); }
+  catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.get('/api/stats', requireCode, (req, res) => res.json(getStats()));
@@ -57,5 +59,5 @@ app.use(express.static(path.join(process.cwd(), 'public')));
 
 const server = http.createServer(app);
 attachCallServer(server, personas);
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => console.log(`RevWise call trainer on :${PORT}`));

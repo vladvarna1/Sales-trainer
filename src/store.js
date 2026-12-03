@@ -6,7 +6,7 @@ const DIR = process.env.DATA_DIR || path.join(process.cwd(), 'data');
 fs.mkdirSync(DIR, { recursive: true });
 const FILE = path.join(DIR, 'store.json');
 
-let state = { current: null, outcomes: [] };
+let state = { current: null, outcomes: [], history: [] };
 try {
   state = { ...state, ...JSON.parse(fs.readFileSync(FILE, 'utf8')) };
 } catch { /* first run */ }
@@ -18,6 +18,23 @@ function save() {
 }
 
 export function setCurrent(persona) { state.current = persona; save(); }
+
+// Call history: every call with its transcript and report, newest first.
+export function saveCall(entry) {
+  state.history ??= [];
+  const i = state.history.findIndex(h => h.id === entry.id);
+  if (i >= 0) state.history[i] = { ...state.history[i], ...entry };
+  else state.history.unshift(entry);
+  if (state.history.length > 150) state.history.length = 150;
+  save();
+}
+export function getCall(id) { return (state.history || []).find(h => h.id === id) || null; }
+export function listCalls() {
+  return (state.history || []).map(h => ({
+    id: h.id, at: h.at, status: h.status, persona: h.persona,
+    result: h.feedback?.result, score: h.feedback?.score, seconds: h.seconds
+  }));
+}
 export function getCurrent() { return state.current; }
 
 export function addOutcome(o) {

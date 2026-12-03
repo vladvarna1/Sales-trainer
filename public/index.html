@@ -134,6 +134,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <button class="chip" data-d="medium">Medium</button>
     <button class="chip" data-d="hard">Hard</button>
   </div>
+  <button class="statbtn" id="histBtn">🕘</button>
   <button class="statbtn" id="statsBtn">📊</button>
 </div>
 
@@ -156,6 +157,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 <div id="report"></div>
 <div class="veil" id="statsVeil"><div class="sheet" id="statsSheet"></div></div>
+<div class="veil" id="histVeil"><div class="sheet" id="histSheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -261,8 +263,7 @@ process(inp){const c=inp[0]&&inp[0][0];if(!c)return true;let i=this.p;for(;i<c.l
 if(this.n===this.a.length){this.port.postMessage(this.a.buffer,[this.a.buffer]);this.a=new Int16Array(1600);this.n=0}}this.p=i-c.length;return true}}
 registerProcessor('cap',Cap);`;
 
-const A = { ctx: null, mic: null, node: null, lineIn: null, extras: [], sources: new Set(), nextT: 0, ring: null, rec: [], recLen: 0, muted: false };
-const MAX_REC = 16000 * 60 * 9; // 9 min of your voice for feedback
+const A = { ctx: null, mic: null, node: null, lineIn: null, extras: [], sources: new Set(), nextT: 0, ring: null, muted: false };
 
 function noiseSource(ctx, gain) {
   const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = b.getChannelData(0);
@@ -314,13 +315,6 @@ function playPcm(buf) {
   $('#cAv').classList.add('talk');
 }
 function stopPlayback() { A.sources.forEach(s => { try { s.stop() } catch {} }); A.sources.clear(); A.nextT = 0; $('#cAv').classList.remove('talk'); }
-function wav(chunks, len) {
-  const out = new DataView(new ArrayBuffer(44 + len * 2)); const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
-  w(0, 'RIFF'); out.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-  out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, len * 2, true);
-  let o = 44; for (const c of chunks) for (let i = 0; i < c.length; i++, o += 2) out.setInt16(o, c[i], true);
-  return new Blob([out.buffer], { type: 'audio/wav' });
-}
 
 // ── call flow ─────────────────────────────────────────────────────────────
 let C = null; // current call state
@@ -328,7 +322,7 @@ window.startCall = async i => {
   const p = items[i]; if (!p || p.error) return;
   $('#cAv').textContent = p.avatar || '🙂'; $('#cNm').textContent = p.name; $('#cCo').textContent = `${p.role} · ${p.company}`;
   $('#cSt').textContent = 'Allow the microphone…'; $('#caps').innerHTML = ''; $('#call').classList.add('open');
-  A.muted = false; $('#muteBtn').classList.remove('on'); A.rec = []; A.recLen = 0; A.extras = [];
+  A.muted = false; $('#muteBtn').classList.remove('on'); A.extras = [];
   C = { persona: p, index: i, callId: null, ws: null, started: 0, timer: null, ended: false, hungUp: false, wake: null };
   try {
     A.ctx = new (window.AudioContext || window.webkitAudioContext)(); await A.ctx.resume();
@@ -366,8 +360,6 @@ function goLive() {
   src.connect(A.node); A.node.connect(silent).connect(A.ctx.destination);
   A.node.port.onmessage = e => {
     if (!C || C.ended) return;
-    const chunk = new Int16Array(e.data);
-    if (A.recLen + chunk.length <= MAX_REC) { A.rec.push(chunk); A.recLen += chunk.length; }
     if (!A.muted && C.ws.readyState === 1) C.ws.send(e.data);
   };
   C.timer = setInterval(() => {
@@ -405,34 +397,60 @@ async function finishCall(reason) {
     cleanupAudio(); try { C.ws?.close(); } catch {}
     setTimeout(() => { try { A.ctx?.close(); } catch {} }, 2500);
     $('#call').classList.remove('open');
-    if (talked) showReport(); else { C = null; }
+    if (talked) { const c = C; C = null; openReport(c.callId, { fromCall: true, index: c.index }); } else { C = null; }
   }, reason === 'prospect_hung_up' ? 2300 : 300);
 }
 
-// ── report ────────────────────────────────────────────────────────────────
-async function showReport() {
-  const r = $('#report'); const call = C;
-  r.innerHTML = `<div class="loading"><div class="spin"></div><div><b style="color:var(--text)">Coach is listening back to your call…</b><br><br>Checking confidence, stutters, filler words and every line you said. ~20s.</div></div>`;
-  r.classList.add('open');
-  try {
-    const res = await fetch('/api/feedback/' + call.callId, { method: 'POST', headers: { 'x-access-code': code, 'Content-Type': 'audio/wav' }, body: wav(A.rec, A.recLen) });
-    const fb = await res.json(); if (!res.ok) throw new Error(fb.error || 'Feedback failed');
-    renderReport(fb, call);
-  } catch (e) {
-    r.innerHTML = `<div class="loading"><div style="font-size:40px">⚠️</div><div>${esc(e.message)}</div></div><div class="r-foot"><button class="btn2" onclick="closeReport(false)">Back</button><button class="btn2 go" onclick="showReport()">Retry</button></div>`;
+// ── report (made on the server, so closing the app never loses it) ────────
+let R = null; // { callId, fromCall, index }
+const seen = new Set(ls.get('rw_seen', []));
+function markSeen(id) { seen.add(id); ls.set('rw_seen', [...seen].slice(-200)); }
+async function openReport(callId, opts = {}) {
+  R = { callId, ...opts };
+  $('#histVeil').classList.remove('open');
+  const r = $('#report'); r.classList.add('open');
+  const waiting = () => { r.innerHTML = `<div class="loading"><div class="spin"></div><div><b style="color:var(--text)">Coach is listening back to your call…</b><br><br>Checking confidence, stutters, filler words and every line you said. Usually 20–40s. You can close the app; the report will be in 🕘 History.</div></div><div class="r-foot"><button class="btn2" onclick="closeReport('close')">Close</button></div>`; };
+  waiting();
+  for (let i = 0; i < 90 && R?.callId === callId; i++) {
+    let c;
+    try { c = await api('/api/calls/' + callId); } catch (e) { c = null; }
+    if (c?.status === 'done') { markSeen(callId); renderReport(c); return; }
+    if (c?.status === 'error') { renderError(c); return; }
+    await new Promise(res => setTimeout(res, 2500));
   }
 }
+function renderError(c) {
+  $('#report').innerHTML = `<div class="r-scroll"><div class="box"><div class="ct">The report failed</div><div class="cb">${esc(c.error || 'Unknown error')}</div></div>
+    ${transcriptBox(c.transcript, c.persona, false)}</div>
+    <div class="r-foot"><button class="btn2" onclick="closeReport('close')">Close</button><button class="btn2 go" onclick="retryReport()">Retry</button></div>`;
+}
+window.retryReport = async () => {
+  const id = R.callId; const opts = { ...R };
+  api('/api/calls/' + id + '/retry', { method: 'POST' }).catch(() => {});
+  await new Promise(res => setTimeout(res, 600));
+  openReport(id, opts);
+};
+function transcriptBox(tr, p, collapsed = true) {
+  const first = esc((p?.name || 'Prospect').split(' ')[0]);
+  return `<div class="box"><div class="lbl"><span>Transcript</span>${collapsed ? `<button class="tag" onclick="this.closest('.box').querySelector('.trs').hidden^=1">show</button>` : ''}</div>
+    <div class="trs" ${collapsed ? 'hidden' : ''}>${(tr || []).map(t => `<div class="tr"><b>${t.role === 'you' ? 'You' : first}:</b> ${esc(t.text)}</div>`).join('') || '<div class="small">No transcript.</div>'}</div></div>`;
+}
 const resultBadge = { win: ['✅ WON', 'rgba(34,195,154,.18)', 'var(--green)'], lose: ['❌ LOST', 'rgba(255,97,97,.16)', 'var(--red)'], hung_up: ['📵 HUNG UP', 'rgba(255,97,97,.16)', 'var(--red)'], stalled: ['⏸ STALLED', 'rgba(245,192,78,.16)', 'var(--amber)'] };
-function renderReport(fb, call) {
-  const p = call.persona; const sc = Math.max(0, Math.min(100, Number(fb.score) || 0));
+function renderReport(entry) {
+  const fb = entry.feedback || {}; const p = entry.persona || {};
+  const sc = Math.max(0, Math.min(100, Number(fb.score) || 0));
   const col = sc >= 75 ? 'var(--green)' : sc >= 50 ? 'var(--amber)' : 'var(--red)';
   const [bt, bbg, bc] = resultBadge[fb.result] || resultBadge.stalled;
   const d = fb.delivery || {}; const conf = Math.max(0, Math.min(10, Number(d.confidence) || 0));
   const list = a => (a || []).map(x => `<div class="li">${esc(x)}</div>`).join('');
+  const when = entry.at ? new Date(entry.at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  const foot = R?.fromCall
+    ? `<button class="btn2" onclick="closeReport('again')">Call again</button><button class="btn2 go" onclick="closeReport('next')">Next prospect →</button>`
+    : `<button class="btn2" onclick="closeReport('history')">← History</button><button class="btn2 go" onclick="closeReport('close')">Done</button>`;
   $('#report').innerHTML = `<div class="r-scroll">
     <div class="r-head"><div class="ring" style="border:5px solid ${col};color:${col}">${sc}</div>
       <div><span class="badge" style="background:${bbg};color:${bc}">${bt}</span><div class="verdict">${esc(fb.verdict)}</div></div></div>
-    <div class="small">${esc(p.name)} · ${esc(p.company)} · ${esc(p.difficulty)}</div>
+    <div class="small">${esc(p.name)} · ${esc(p.company)} · ${esc(p.difficulty)}${when ? ' · ' + esc(when) : ''}${entry.seconds ? ' · ' + Math.round(entry.seconds / 60 * 10) / 10 + ' min' : ''}</div>
     ${fb.reveal ? `<div class="reveal">🕵️ ${esc(fb.reveal)}</div>` : ''}
     <div class="box"><div class="lbl"><span>Delivery</span><span>${conf}/10 confidence</span></div>
       <div class="bar"><i style="width:${conf * 10}%;background:${conf >= 7 ? 'var(--green)' : conf >= 5 ? 'var(--amber)' : 'var(--red)'}"></i></div>
@@ -447,17 +465,43 @@ function renderReport(fb, call) {
     <div class="box"><div class="lbl"><span>Vocabulary to steal</span></div>
       ${(fb.vocabulary || []).map(v => `<div class="voc"><b>${esc(v.phrase)}</b><div>${esc(v.meaning)}</div><i>“${esc(v.example)}”</i></div>`).join('')}</div>
     ${fb.drill ? `<div class="box"><div class="lbl"><span>Drill for next call</span></div><div class="kv">${esc(fb.drill)}</div></div>` : ''}
-    <div class="box"><div class="lbl"><span>Transcript</span><button class="tag" onclick="this.closest('.box').querySelector('.trs').hidden^=1">show</button></div>
-      <div class="trs" hidden>${(fb.transcript || []).map(t => `<div class="tr"><b>${t.role === 'you' ? 'You' : esc(p.name.split(' ')[0])}:</b> ${esc(t.text)}</div>`).join('')}</div></div>
-  </div>
-  <div class="r-foot"><button class="btn2" onclick="closeReport(false)">Call again</button><button class="btn2 go" onclick="closeReport(true)">Next prospect →</button></div>`;
+    ${transcriptBox(fb.transcript || entry.transcript, p)}
+  </div><div class="r-foot">${foot}</div>`;
 }
-window.closeReport = next => {
-  const call = C; C = null; $('#report').classList.remove('open');
-  if (next) { const f = $('#feed'); f.scrollTo({ top: (call.index + 1) * f.clientHeight, behavior: 'smooth' }); setTimeout(fill, 400); }
-  else if (call) startCall(call.index);
+window.closeReport = action => {
+  const ctx = R; R = null; $('#report').classList.remove('open');
+  if (action === 'next' && ctx?.index != null) { const f = $('#feed'); f.scrollTo({ top: (ctx.index + 1) * f.clientHeight, behavior: 'smooth' }); setTimeout(fill, 400); }
+  else if (action === 'again' && ctx?.index != null) startCall(ctx.index);
+  else if (action === 'history') openHistory();
 };
-window.showReport = showReport;
+
+// ── history ───────────────────────────────────────────────────────────────
+async function openHistory() {
+  let list; try { list = await api('/api/calls'); } catch (e) { toast(esc(e.message)); return; }
+  const icon = r => ({ win: '✅', lose: '❌', hung_up: '📵', stalled: '⏸' }[r] || '•');
+  $('#histSheet').innerHTML = `<div class="grab"></div><h2>Call history</h2><div class="sub">Tap a call to open its report</div>
+    ${list.length ? list.map(c => `<button class="rec hrow" style="width:100%;text-align:left" data-id="${esc(c.id)}">
+      <span>${esc(c.persona?.avatar || '🙂')} <b>${esc(c.persona?.name)}</b>${seen.has(c.id) || c.status !== 'done' ? '' : ' <span class="tag">new</span>'}<br>
+      <span class="small">${esc(c.persona?.company)} · ${esc(c.persona?.difficulty)} · ${new Date(c.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></span>
+      <span>${c.status === 'done' ? `${icon(c.result)} ${c.score ?? ''}` : c.status === 'error' ? '⚠️' : '⏳'}</span></button>`).join('') : '<div class="small">No calls yet. Your reports will show up here.</div>'}`;
+  document.querySelectorAll('.hrow').forEach(b => b.onclick = () => openReport(b.dataset.id, { fromCall: false }));
+  $('#histVeil').classList.add('open');
+}
+$('#histBtn').onclick = openHistory;
+$('#histVeil').addEventListener('click', e => { if (e.target.id === 'histVeil') e.target.classList.remove('open') });
+
+// When the app reopens: point to the latest report.
+async function checkLatest() {
+  try {
+    const [c] = await api('/api/calls');
+    if (!c || seen.has(c.id)) return;
+    if (c.status === 'done' || c.status === 'analysing') {
+      const msg = c.status === 'done' ? `Your report on ${esc(c.persona?.name)} is ready.` : `Still analysing your call with ${esc(c.persona?.name)}…`;
+      toast(`${msg}<br><br><button class="btn2 go" style="width:100%" onclick="document.getElementById('toast').classList.remove('show');openReport('${esc(c.id)}',{fromCall:false})">Open report</button>`, 12000);
+    }
+  } catch {}
+}
+window.openReport = openReport;
 
 // ── stats ─────────────────────────────────────────────────────────────────
 $('#statsBtn').onclick = async () => {
@@ -476,7 +520,7 @@ $('#statsBtn').onclick = async () => {
 };
 $('#statsVeil').addEventListener('click', e => { if (e.target.id === 'statsVeil') e.target.classList.remove('open') });
 
-function start() { $('#login').style.display = 'none'; setDiff(diff); }
+function start() { $('#login').style.display = 'none'; setDiff(diff); checkLatest(); }
 (async () => { if (code && await login(code)) start(); })();
 </script>
 </body>
