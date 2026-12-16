@@ -10,9 +10,10 @@ import { publicView } from './personas.js';
 
 const LIVE_MODELS = [
   process.env.GEMINI_LIVE_MODEL,
-  'gemini-3.1-flash-live-preview',
-  'gemini-2.5-flash-native-audio-preview-12-2025',
-  'gemini-2.5-flash-native-audio-preview-09-2025'
+  'gemini-3.8-live',               // stable, lowest latency (default since Sept 2026)
+  'gemini-4-live',                 // newest (Dec 2026), adds reasoning so can be slower to answer
+  'gemini-3.1-flash-live-preview', // older fallbacks
+  'gemini-2.5-flash-native-audio-preview-12-2025'
 ].filter(Boolean);
 
 export const calls = new Map(); // callId -> { persona, transcript, audio, startedAt, endedAt, hungUpByProspect, model }

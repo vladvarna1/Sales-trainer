@@ -15,7 +15,7 @@ export function geminiClient(version) {
 }
 export const API_VERSIONS = [undefined, 'v1beta'];
 
-const GEMINI_TEXT_MODELS = [process.env.GEMINI_TEXT_MODEL, 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean);
+const GEMINI_TEXT_MODELS = [process.env.GEMINI_TEXT_MODEL, 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean);
 
 function parseJson(text) {
   const s = text.indexOf('{');
