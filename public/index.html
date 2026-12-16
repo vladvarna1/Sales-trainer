@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </head>
 <body>
 
-<div id="login">
+<div id="login" style="display:none">
   <div style="font-size:46px">📞</div>
   <h1>RevWise Call Trainer</h1>
   <p>Endless prospects. Real voices, real accents. Feedback that doesn't hold back.</p>
@@ -521,7 +521,7 @@ $('#statsBtn').onclick = async () => {
 $('#statsVeil').addEventListener('click', e => { if (e.target.id === 'statsVeil') e.target.classList.remove('open') });
 
 function start() { $('#login').style.display = 'none'; setDiff(diff); checkLatest(); }
-(async () => { if (code && await login(code)) start(); })();
+(async () => { if (await login(code)) start(); else $('#login').style.display = 'flex'; })();
 </script>
 </body>
 </html>
